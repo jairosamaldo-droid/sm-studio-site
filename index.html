@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es" id="html-root">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SM Studio — Web Design & Digital Presence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#120C1E;--ink-soft:#1D1430;--ink-softer:#261B3D;
+    --ivory:#EFEAF5;--ivory-dim:#B8AECB;
+    --violet:#8B6FD9;--violet-bright:#A78BE8;--violet-deep:#6D28D9;
+    --silver:#C9C2D9;
+    --line:rgba(239,234,245,0.14);--line-strong:rgba(239,234,245,0.28);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--ink);color:var(--ivory);font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+  ::selection{background:var(--violet-deep);color:var(--ivory);}
+  .mono{font-family:'JetBrains Mono',monospace;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--violet-bright);}
+  h1,h2,h3{font-family:'Libre Caslon Display',serif;font-weight:400;line-height:1.08;}
+  a{color:inherit;text-decoration:none;}
+
+  [data-es]{display:none;}
+  html.lang-es [data-en]{display:none;}
+  html.lang-es [data-es]{display:inline;}
+  html:not(.lang-es) [lang-block="es"]{display:none !important;}
+  html.lang-es [lang-block="en"]{display:none !important;}
+  .lang-toggle{display:flex;align-items:center;gap:0.4rem;font-family:'JetBrains Mono',monospace;font-size:0.72rem;border:1px solid var(--line-strong);padding:0.45rem 0.7rem;cursor:pointer;background:transparent;color:var(--ivory);letter-spacing:0.05em;transition:all .2s;}
+  .lang-toggle:hover{border-color:var(--violet-bright);color:var(--violet-bright);}
+  .lang-toggle .sep{color:var(--ivory-dim);}
+  .lang-toggle .active{color:var(--violet-bright);}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:1.6rem 4vw;background:linear-gradient(to bottom, rgba(18,12,30,0.92), transparent);}
+  .logo{font-family:'Libre Caslon Display',serif;font-size:1.2rem;}
+  .logo span{color:var(--violet-bright);}
+  .nav-links{display:flex;align-items:center;gap:2.2rem;}
+  .nav-links a{font-size:0.82rem;color:var(--silver);transition:color .25s;}
+  .nav-links a:hover{color:var(--violet-bright);}
+  @media(max-width:850px){.nav-links a:not(.lang-toggle){display:none;}}
+
+  .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:0 4vw;border-bottom:1px solid var(--line);}
+  .constellation{position:absolute;inset:0;z-index:1;opacity:0.85;}
+  .constellation svg{width:100%;height:100%;}
+  .const-line{stroke:var(--line-strong);stroke-width:1;fill:none;stroke-dasharray:6;stroke-dashoffset:1000;animation:dash 2.4s ease forwards;}
+  .const-node{fill:var(--violet-bright);opacity:0;animation:pop .5s ease forwards;}
+  .const-label{font-family:'JetBrains Mono',monospace;font-size:9px;fill:var(--silver);opacity:0;animation:fadein .8s ease forwards;}
+  @keyframes dash{to{stroke-dashoffset:0;}}
+  @keyframes pop{to{opacity:1;}}
+  @keyframes fadein{to{opacity:0.85;}}
+
+  .hero-content{position:relative;z-index:2;max-width:760px;}
+  .hero .mono{margin-bottom:1.4rem;display:flex;align-items:center;gap:0.6rem;}
+  .hero .mono::before{content:'';width:24px;height:1px;background:var(--violet);display:inline-block;}
+  .hero h1{font-size:clamp(2.6rem,6.4vw,5rem);letter-spacing:-0.01em;margin-bottom:1.6rem;}
+  .hero h1 em{font-style:italic;color:var(--violet-bright);}
+  .hero p{font-size:clamp(1rem,1.5vw,1.15rem);color:var(--silver);max-width:520px;line-height:1.65;margin-bottom:2.4rem;}
+  .hero-cta{display:flex;gap:1rem;flex-wrap:wrap;}
+
+  .btn{display:inline-flex;align-items:center;gap:0.6rem;padding:0.95rem 1.8rem;font-size:0.85rem;transition:all .25s;cursor:pointer;border:1px solid transparent;}
+  .btn-primary{background:var(--violet-deep);color:var(--ivory);font-weight:600;}
+  .btn-primary:hover{background:var(--violet);transform:translateY(-1px);}
+  .btn-ghost{border-color:var(--line-strong);color:var(--ivory);}
+  .btn-ghost:hover{border-color:var(--violet-bright);color:var(--violet-bright);}
+  .btn:focus-visible{outline:2px solid var(--violet-bright);outline-offset:3px;}
+
+  section{padding:8rem 4vw;position:relative;}
+  .section-head{max-width:640px;margin-bottom:4rem;}
+  .section-head .mono{margin-bottom:1rem;}
+  .section-head h2{font-size:clamp(1.8rem,3.4vw,2.6rem);}
+
+  /* ---------- PORTFOLIO ---------- */
+  .portfolio{border-bottom:1px solid var(--line);}
+  .port-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);}
+  @media(max-width:900px){.port-grid{grid-template-columns:1fr;}}
+  .port-card{background:var(--ink);padding:2.4rem 1.8rem;min-height:280px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;transition:background .3s;}
+  .port-card:hover{background:var(--ink-soft);}
+  .port-swatch{position:absolute;top:1.8rem;left:1.8rem;right:1.8rem;height:110px;border-radius:2px;display:flex;align-items:center;justify-content:center;}
+  .swatch-1{background:linear-gradient(135deg,#1A1815,#5C6B54);}
+  .swatch-2{background:linear-gradient(135deg,#120C1E,#8B6FD9);}
+  .swatch-3{background:linear-gradient(135deg,#F1F3EA,#C98F86);}
+  .port-tag{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--violet-bright);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:0.6rem;}
+  .port-card h3{font-size:1.35rem;font-weight:400;}
+
+  /* ---------- SERVICES/PLANS ---------- */
+  .plans{border-bottom:1px solid var(--line);}
+  .plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);}
+  @media(max-width:900px){.plan-grid{grid-template-columns:1fr;}}
+  .plan-card{background:var(--ink);padding:2.6rem 1.8rem;transition:background .3s;}
+  .plan-card.featured{background:var(--ink-soft);}
+  .plan-name{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--violet-bright);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1rem;}
+  .plan-card h3{font-size:1.6rem;margin-bottom:0.4rem;}
+  .plan-price{color:var(--silver);font-size:0.85rem;margin-bottom:1.6rem;}
+  .plan-list{list-style:none;display:flex;flex-direction:column;gap:0.7rem;}
+  .plan-list li{font-size:0.88rem;color:var(--silver);padding-left:1.1rem;position:relative;line-height:1.4;}
+  .plan-list li::before{content:'—';position:absolute;left:0;color:var(--violet-bright);}
+
+  /* ---------- PROCESS ---------- */
+  .process{border-bottom:1px solid var(--line);}
+  .dim-line{position:relative;display:flex;padding-top:2.4rem;}
+  .dim-line::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:var(--line-strong);}
+  .dim-step{flex:1;position:relative;padding:0 1.2rem;}
+  .dim-step::before{content:'';position:absolute;top:-2.4rem;left:1.2rem;width:1px;height:12px;background:var(--violet-bright);}
+  .dim-step .mono{margin-bottom:0.9rem;}
+  .dim-step h3{font-size:1.15rem;margin-bottom:0.6rem;}
+  .dim-step p{color:var(--silver);font-size:0.9rem;line-height:1.55;}
+  @media(max-width:900px){.dim-line{flex-direction:column;gap:2.4rem;}.dim-step::before{top:-1.2rem;}}
+
+  /* ---------- BOOKING ---------- */
+  .booking{background:var(--ink-soft);border-bottom:1px solid var(--line);}
+  .booking-inner{max-width:700px;}
+  .booking h2{font-size:clamp(1.8rem,3.4vw,2.4rem);margin-bottom:1.2rem;}
+  .booking p{color:var(--silver);margin-bottom:2.4rem;line-height:1.6;max-width:500px;}
+  .booking-panel{border:1px solid var(--line-strong);padding:2.2rem;display:flex;flex-direction:column;gap:1.2rem;}
+  .booking-panel .mono{color:var(--violet-bright);}
+  .slot-row{display:flex;gap:0.8rem;flex-wrap:wrap;}
+  .slot{font-family:'JetBrains Mono',monospace;font-size:0.78rem;padding:0.6rem 1rem;border:1px solid var(--line-strong);transition:all .2s;cursor:pointer;}
+  .slot:hover,.slot:focus-visible{border-color:var(--violet-bright);color:var(--violet-bright);outline:none;}
+
+  footer{padding:4rem 4vw 3rem;}
+  .footer-grid{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2rem;padding-bottom:2.4rem;border-bottom:1px solid var(--line);margin-bottom:2rem;}
+  .footer-col h4{font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--violet-bright);margin-bottom:0.9rem;}
+  .footer-col a,.footer-col span{display:block;color:var(--silver);font-size:0.88rem;margin-bottom:0.5rem;}
+  .footer-col a:hover{color:var(--violet-bright);}
+  .footer-bottom{display:flex;justify-content:space-between;color:var(--ivory-dim);font-size:0.75rem;flex-wrap:wrap;gap:0.6rem;}
+
+  .wa-float{position:fixed;bottom:1.6rem;right:1.6rem;z-index:200;width:56px;height:56px;border-radius:50%;background:var(--violet-deep);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(0,0,0,0.5);transition:transform .25s;cursor:pointer;}
+  .wa-float:hover{transform:scale(1.08);background:var(--violet);}
+  .wa-float:focus-visible{outline:2px solid var(--violet-bright);outline-offset:3px;}
+  .wa-float svg{width:26px;height:26px;fill:var(--ivory);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;}
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">SM <span>Studio</span></div>
+  <div class="nav-links">
+    <a href="#portfolio" data-en="Work" data-es="Portafolio">Work</a>
+    <a href="#plans" data-en="Plans" data-es="Planes">Plans</a>
+    <a href="#process" data-en="Process" data-es="Proceso">Process</a>
+    <a href="#booking" data-en="Book a call" data-es="Agendar">Book a call</a>
+    <button class="lang-toggle" id="langBtn">
+      <span id="lbl-en">EN</span><span class="sep">/</span><span class="active" id="lbl-es">ES</span>
+    </button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="constellation" aria-hidden="true">
+    <svg viewBox="0 0 900 600" preserveAspectRatio="xMidYMid slice">
+      <path class="const-line" d="M620 140 L760 220 L700 360 L560 340 L520 200 Z" style="animation-delay:.2s"/>
+      <path class="const-line" d="M620 140 L520 200" style="animation-delay:.5s"/>
+      <path class="const-line" d="M700 360 L780 480" style="animation-delay:.8s"/>
+      <path class="const-line" d="M560 340 L640 470" style="animation-delay:1s"/>
+      <circle class="const-node" cx="620" cy="140" r="3.5" style="animation-delay:1.8s"/>
+      <circle class="const-node" cx="760" cy="220" r="3.5" style="animation-delay:1.9s"/>
+      <circle class="const-node" cx="700" cy="360" r="4.5" style="animation-delay:2s"/>
+      <circle class="const-node" cx="560" cy="340" r="3.5" style="animation-delay:2.1s"/>
+      <circle class="const-node" cx="520" cy="200" r="3.5" style="animation-delay:2.2s"/>
+      <circle class="const-node" cx="780" cy="480" r="3.5" style="animation-delay:2.3s"/>
+      <circle class="const-node" cx="640" cy="470" r="3.5" style="animation-delay:2.4s"/>
+      <text class="const-label" x="710" y="352" style="animation-delay:2.6s">WEB</text>
+      <text class="const-label" x="530" y="332" style="animation-delay:2.8s">BOOKING</text>
+      <text class="const-label" x="790" y="472" style="animation-delay:3s">SUPPORT</text>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <div class="mono" data-en="Web Design Studio" data-es="Estudio de Diseño Web">Web Design Studio</div>
+    <h1 data-en="Your business, online and unforgettable." data-es="Tu negocio, en línea e inolvidable.">Your business, online and <em>unforgettable.</em></h1>
+    <p data-en="We build websites that come with booking, chat, and support built in from day one — not bolted on later." data-es="Construimos sitios web con agenda, chat y soporte integrados desde el primer día — no como algo que se suma después.">We build websites that come with booking, chat, and support built in from day one — not bolted on later.</p>
+    <div class="hero-cta">
+      <a href="#booking" class="btn btn-primary" data-en="Book a free call" data-es="Agenda una llamada gratis">Book a free call</a>
+      <a href="#portfolio" class="btn btn-ghost" data-en="See our work" data-es="Ver nuestro trabajo">See our work</a>
+    </div>
+  </div>
+</section>
+
+<section class="portfolio" id="portfolio">
+  <div class="section-head">
+    <div class="mono" data-en="Selected work" data-es="Trabajo seleccionado">Selected work</div>
+    <h2 data-en="Every business gets its own voice" data-es="Cada negocio tiene su propia voz">Every business gets its own voice</h2>
+  </div>
+  <div class="port-grid">
+    <div class="port-card">
+      <div class="port-swatch swatch-1"></div>
+      <div class="port-tag" data-en="Architecture Studio" data-es="Estudio de Arquitectura">Architecture Studio</div>
+      <h3>Estudio Terreno</h3>
+    </div>
+    <div class="port-card">
+      <div class="port-swatch swatch-2"></div>
+      <div class="port-tag" data-en="Strategy Consulting" data-es="Consultoría Estratégica">Strategy Consulting</div>
+      <h3>Meridian Advisory</h3>
+    </div>
+    <div class="port-card">
+      <div class="port-swatch swatch-3"></div>
+      <div class="port-tag" data-en="Wellness Studio" data-es="Estudio de Bienestar">Wellness Studio</div>
+      <h3>Ramas Wellness</h3>
+    </div>
+  </div>
+</section>
+
+<section class="plans" id="plans">
+  <div class="section-head">
+    <div class="mono" data-en="Plans" data-es="Planes">Plans</div>
+    <h2 data-en="Pick a starting point" data-es="Elige un punto de partida">Pick a starting point</h2>
+  </div>
+  <div class="plan-grid">
+    <div class="plan-card">
+      <div class="plan-name" data-en="Essential" data-es="Esencial">Essential</div>
+      <h3 data-en="Get online" data-es="Salir en línea">Get online</h3>
+      <div class="plan-price" data-en="From $600 AUD" data-es="Desde $500.000 COP">From $600 AUD</div>
+      <ul class="plan-list">
+        <li data-en="1–3 page site" data-es="Sitio de 1-3 páginas">1–3 page site</li>
+        <li data-en="Custom design" data-es="Diseño personalizado">Custom design</li>
+        <li data-en="Contact form + WhatsApp" data-es="Formulario + WhatsApp">Contact form + WhatsApp</li>
+        <li data-en="Basic SEO" data-es="SEO básico">Basic SEO</li>
+      </ul>
+    </div>
+    <div class="plan-card featured">
+      <div class="plan-name" data-en="Professional — Most popular" data-es="Profesional — Más elegido">Professional — Most popular</div>
+      <h3 data-en="Grow with support" data-es="Crece con soporte">Grow with support</h3>
+      <div class="plan-price" data-en="From $1,200 AUD" data-es="Desde $1.200.000 COP">From $1,200 AUD</div>
+      <ul class="plan-list">
+        <li data-en="5–7 page site" data-es="Sitio de 5-7 páginas">5–7 page site</li>
+        <li data-en="Booking calendar (Cal.com)" data-es="Agenda de citas (Cal.com)">Booking calendar (Cal.com)</li>
+        <li data-en="WhatsApp chat integration" data-es="Chat de WhatsApp integrado">WhatsApp chat integration</li>
+        <li data-en="Bilingual (EN/ES)" data-es="Bilingüe (EN/ES)">Bilingual (EN/ES)</li>
+        <li data-en="Monthly maintenance plan" data-es="Plan mensual de mantenimiento">Monthly maintenance plan</li>
+      </ul>
+    </div>
+    <div class="plan-card">
+      <div class="plan-name" data-en="Growth" data-es="Crecimiento">Growth</div>
+      <h3 data-en="Full digital system" data-es="Sistema digital completo">Full digital system</h3>
+      <div class="plan-price" data-en="From $2,500 AUD" data-es="Desde $3.000.000 COP">From $2,500 AUD</div>
+      <ul class="plan-list">
+        <li data-en="8+ pages or online store" data-es="8+ páginas o tienda online">8+ pages or online store</li>
+        <li data-en="Admin dashboard + analytics" data-es="Panel de administración + analítica">Admin dashboard + analytics</li>
+        <li data-en="AI chatbot for FAQs" data-es="Chatbot con IA para preguntas frecuentes">AI chatbot for FAQs</li>
+        <li data-en="Priority support + reports" data-es="Soporte prioritario + reportes">Priority support + reports</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="process" id="process">
+  <div class="section-head">
+    <div class="mono" data-en="How it works" data-es="Cómo trabajamos">How it works</div>
+    <h2 data-en="From call to live site" data-es="De la llamada al sitio en línea">From call to live site</h2>
+  </div>
+  <div class="dim-line">
+    <div class="dim-step">
+      <div class="mono" data-en="01 — Day 1" data-es="01 — Día 1">01 — Day 1</div>
+      <h3 data-en="Discovery call" data-es="Llamada inicial">Discovery call</h3>
+      <p data-en="We learn about your business and what you need the site to do." data-es="Conocemos tu negocio y qué necesitas que haga el sitio.">We learn about your business and what you need the site to do.</p>
+    </div>
+    <div class="dim-step">
+      <div class="mono" data-en="02 — Days 2–5" data-es="02 — Días 2–5">02 — Days 2–5</div>
+      <h3 data-en="Design & build" data-es="Diseño y construcción">Design & build</h3>
+      <p data-en="We design and build your site, with booking and chat wired in." data-es="Diseñamos y construimos tu sitio, con agenda y chat integrados.">We design and build your site, with booking and chat wired in.</p>
+    </div>
+    <div class="dim-step">
+      <div class="mono" data-en="03 — Ongoing" data-es="03 — Continuo">03 — Ongoing</div>
+      <h3 data-en="Launch & support" data-es="Lanzamiento y soporte">Launch & support</h3>
+      <p data-en="Your site goes live, and we stay on for updates and support." data-es="Tu sitio queda en línea, y seguimos disponibles para ajustes y soporte.">Your site goes live, and we stay on for updates and support.</p>
+    </div>
+  </div>
+</section>
+
+<section class="booking" id="booking">
+  <div class="booking-inner">
+    <div class="mono" data-en="Next step" data-es="Próximo paso">Next step</div>
+    <h2 data-en="Book a free discovery call" data-es="Agenda una llamada inicial gratis">Book a free discovery call</h2>
+    <p data-en="30 minutes, no cost, to see if we're a fit for your business." data-es="30 minutos, sin costo, para ver si somos un buen fit para tu negocio.">30 minutes, no cost, to see if we're a fit for your business.</p>
+    <div class="booking-panel">
+      <div class="mono" data-en="Open slots this week" data-es="Horarios disponibles esta semana">Open slots this week</div>
+      <div class="slot-row">
+        <a href="#" class="slot" onclick="return false;">Mon 10:00</a>
+        <a href="#" class="slot" onclick="return false;">Wed 15:00</a>
+        <a href="#" class="slot" onclick="return false;">Thu 09:30</a>
+        <a href="#" class="slot" onclick="return false;">Fri 14:00</a>
+      </div>
+      <a href="#" class="btn btn-primary" style="align-self:flex-start;margin-top:0.6rem;" onclick="return false;" data-en="See all times →" data-es="Ver todos los horarios →">See all times →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h4>SM Studio</h4>
+      <span data-en="Melbourne · Bogotá" data-es="Melbourne · Bogotá">Melbourne · Bogotá</span>
+    </div>
+    <div class="footer-col">
+      <h4 data-en="Contact" data-es="Contacto">Contact</h4>
+      <a href="#" onclick="return false;">hello@smstudio.co</a>
+      <a href="#" onclick="return false;">+61 4 0000 0000</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-en="Follow" data-es="Síguenos">Follow</h4>
+      <a href="#" onclick="return false;">Instagram</a>
+      <a href="#" onclick="return false;">LinkedIn</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 SM Studio</span>
+    <span data-en="Websites with booking, chat & support built in." data-es="Sitios web con agenda, chat y soporte integrados.">Websites with booking, chat & support built in.</span>
+  </div>
+</footer>
+
+<a href="#" class="wa-float" aria-label="Chat on WhatsApp" onclick="return false;">
+  <svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.3c1.5.8 3.1 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.1l-.3-.2-3.1.8.8-3-.2-.3C4.4 15 4 13.5 4 12c0-4.4 3.6-8 8-8s8 3.6 8 8-3.6 8.2-8 8.2zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.4-.4.1-.1.2-.2.2-.4.1-.1 0-.3 0-.4-.1-.1-.5-1.3-.7-1.7-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.4 3.8 3.4.5.2.9.4 1.3.5.5.2 1 .1 1.4.1.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1-.1-.1-.2-.2-.4-.3z"/></svg>
+</a>
+
+<script>
+  const langBtn=document.getElementById('langBtn');
+  const htmlRoot=document.getElementById('html-root');
+  const lblEn=document.getElementById('lbl-en');
+  const lblEs=document.getElementById('lbl-es');
+  langBtn.addEventListener('click',()=>{
+    const toSpanish=!htmlRoot.classList.contains('lang-es');
+    htmlRoot.classList.toggle('lang-es',toSpanish);
+    htmlRoot.lang=toSpanish?'es':'en';
+    lblEn.classList.toggle('active',!toSpanish);
+    lblEs.classList.toggle('active',toSpanish);
+  });
+</script>
+
+</body>
+</html>
